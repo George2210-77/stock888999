@@ -1,0 +1,99 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "Fashion clothing product catalog with inventory details per variant.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "code": { "type": "string" },
+        "name": { "type": "string" },
+        "category": { "type": "string" },
+        "cost": { "type": "number" },
+        "price": { "type": "number" },
+        "variants": { "type": "array" },
+        "totalSold": { "type": "number" },
+        "createdAt": { "type": "number" },
+        "images": { "type": "array" }
+      },
+      "required": ["id", "name", "price", "variants"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer clothing order records.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "customerName": { "type": "string" },
+        "customerSocial": { "type": "string" },
+        "items": { "type": "array" },
+        "total": { "type": "number" },
+        "status": { "type": "string" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["id", "customerName", "customerSocial", "items", "total", "status", "createdAt"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Customer database records.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "social": { "type": "string" },
+        "totalSpent": { "type": "number" },
+        "totalOrders": { "type": "number" }
+      },
+      "required": ["id", "name", "social"]
+    },
+    "Settings": {
+      "title": "Settings",
+      "description": "General shop backoffice configuration.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "promptPayId": { "type": "string" },
+        "bankAccount": { "type": "string" }
+      },
+      "required": ["id"]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "Ledger records for income and expenses.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "type": "string", "enum": ["income", "expense"] },
+        "amount": { "type": "number" },
+        "title": { "type": "string" },
+        "category": { "type": "string" },
+        "date": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["id", "type", "amount", "title", "category", "date", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": "Product",
+      "description": "Product collection"
+    },
+    "/orders/{orderId}": {
+      "schema": "Order",
+      "description": "Order collection"
+    },
+    "/customers/{customerId}": {
+      "schema": "Customer",
+      "description": "Customer collection"
+    },
+    "/settings/{settingsId}": {
+      "schema": "Settings",
+      "description": "Settings collection"
+    },
+    "/transactions/{transactionId}": {
+      "schema": "Transaction",
+      "description": "Income & Expense transactions collection"
+    }
+  }
+}

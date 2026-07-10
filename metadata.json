@@ -1,0 +1,8 @@
+{
+  "name": "ระบบจัดการหลังบ้านร้านเสื้อผ้า",
+  "description": "ระบบจัดการออเดอร์ สต็อกสินค้า พัสดุ ลูกค้า และออกบิลเปิดออเดอร์สำหรับร้านค้าบนโซเชียลมีเดีย",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

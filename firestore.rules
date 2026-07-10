@@ -1,0 +1,135 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function getShop(shopId) {
+      return get(/databases/$(database)/documents/shops/$(shopId)).data;
+    }
+
+    // Check if the authenticated user is the owner of the shop
+    function isShopOwner(shopId) {
+      return isVerified() && getShop(shopId).ownerEmail == request.auth.token.email;
+    }
+
+    // Check if the authenticated user is a staff/admin of the shop
+    function isShopStaff(shopId) {
+      return isVerified() && (
+        getShop(shopId).ownerEmail == request.auth.token.email ||
+        (getShop(shopId).authorizedEmailStrings != null && request.auth.token.email in getShop(shopId).authorizedEmailStrings)
+      );
+    }
+
+    // Check if the authenticated user can access/write to the shop metadata
+    function canAccessShop(shopData) {
+      return isVerified() && (
+        shopData.ownerEmail == request.auth.token.email ||
+        (shopData.authorizedEmailStrings != null && request.auth.token.email in shopData.authorizedEmailStrings)
+      );
+    }
+
+    // Validation helpers
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidShop(shopData) {
+      return shopData.id is string &&
+             shopData.id.size() <= 128 &&
+             shopData.name is string &&
+             shopData.name.size() <= 200 &&
+             shopData.ownerEmail is string &&
+             shopData.ownerEmail.size() <= 200 &&
+             shopData.ownerEmail == request.auth.token.email &&
+             shopData.createdAt is int;
+    }
+
+    // Match rules for shops
+    match /shops/{shopId} {
+      allow get: if isVerified() && canAccessShop(resource.data);
+      allow list: if isVerified();
+      
+      allow create: if isVerified() && isValidId(shopId) && isValidShop(request.resource.data);
+      
+      // Update: Owner can update shop metadata (such as name or authorized employee list)
+      allow update: if isVerified() && 
+                       resource.data.ownerEmail == request.auth.token.email &&
+                       request.resource.data.ownerEmail == resource.data.ownerEmail &&
+                       request.resource.data.id == resource.data.id &&
+                       request.resource.data.createdAt == resource.data.createdAt;
+                       
+      allow delete: if isVerified() && resource.data.ownerEmail == request.auth.token.email;
+
+      // Subcollections
+      
+      // Products subcollection
+      match /products/{productId} {
+        allow get: if isShopStaff(shopId);
+        allow list: if isVerified();
+        allow create, update: if isShopStaff(shopId) && isValidId(productId);
+        allow delete: if isShopStaff(shopId);
+      }
+      
+      // Orders subcollection
+      match /orders/{orderId} {
+        allow get: if isShopStaff(shopId);
+        allow list: if isVerified();
+        allow create, update: if isShopStaff(shopId) && isValidId(orderId);
+        allow delete: if isShopStaff(shopId);
+      }
+      
+      // Customers subcollection
+      match /customers/{customerId} {
+        allow get: if isShopStaff(shopId);
+        allow list: if isVerified();
+        allow create, update: if isShopStaff(shopId) && isValidId(customerId);
+        allow delete: if isShopStaff(shopId);
+      }
+      
+      // Settings subcollection
+      match /settings/{settingsId} {
+        allow get: if isShopStaff(shopId);
+        allow list: if isVerified();
+        allow create, update: if isShopStaff(shopId) && isValidId(settingsId);
+        allow delete: if isShopStaff(shopId);
+      }
+      
+      // Transactions subcollection
+      match /transactions/{transactionId} {
+        allow get: if isShopStaff(shopId);
+        allow list: if isVerified();
+        allow create, update: if isShopStaff(shopId) && isValidId(transactionId);
+        allow delete: if isShopStaff(shopId);
+      }
+
+      // Reservations subcollection
+      match /reservations/{reservationId} {
+        allow get: if isShopStaff(shopId);
+        allow list: if isVerified();
+        allow create, update: if isShopStaff(shopId) && isValidId(reservationId);
+        allow delete: if isShopStaff(shopId);
+      }
+
+      // Messages subcollection
+      match /messages/{messageId} {
+        allow get: if isShopStaff(shopId);
+        allow list: if isVerified();
+        allow create, update: if isShopStaff(shopId) && isValidId(messageId);
+        allow delete: if isShopStaff(shopId);
+      }
+    }
+  }
+}
